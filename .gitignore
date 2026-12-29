@@ -32,3 +32,7 @@ public/mediapipe/
 .env.*
 !.env.example
 *.key
+
+.sem-groq
+.sem-ollama
+.usar-ollama

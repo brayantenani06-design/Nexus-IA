@@ -12,7 +12,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { loadKey } from "../bridge/gemini.mjs"
 if (process.env.NEXUS_PROVIDER !== "claude") {
-  console.log(loadKey() ? "Chave Gemini encontrada. Execute npm start." : "Execute Iniciar.cmd no Windows ou defina GEMINI_API_KEY no ambiente do servidor.")
+  const enabled = [loadKey() && "Gemini", loadKey("groq") && "Groq", process.env.NEXUS_OLLAMA === "1" && "Ollama"].filter(Boolean)
+  console.log(enabled.length ? "IAs configuradas: " + enabled.join(", ") : "Configure as IAs pelo Iniciar.cmd.")
   process.exit(0)
 }
 

@@ -38,6 +38,7 @@ import {
 
 const gemini = process.env.NEXUS_PROVIDER !== 'claude'
 const geminiKey = gemini ? loadKey() : ''
+const alternatives = gemini ? { groq: loadKey('groq'), ollama: process.env.NEXUS_OLLAMA === '1' } : {}
 const PORT = Number(process.env.NEXUS_BRIDGE_PORT ?? 8787)
 
 /**
@@ -500,7 +501,7 @@ const SYSTEM_PROMPT = [
  * machine — no reason to make you paste it into a second .env file. The browser
  * never sees it: it POSTs text to /tts here and gets audio back.
  */
-const voiceKey = gemini ? loadKey(true) : null
+const voiceKey = gemini ? loadKey('elevenlabs') : null
 function elevenKey() {
   if (gemini) return voiceKey
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
@@ -1130,7 +1131,7 @@ const RESULT_FAILURES = {
 
 wss.on('connection', (socket) => {
   console.log('[nexus] client connected')
-  if (gemini) return connectGemini(socket, geminiKey)
+  if (gemini) return connectGemini(socket, geminiKey, fetch, alternatives)
 
   // Answer the HUD straight away rather than making it wait for the agent's
   // first turn. Refined later by the real init message.
