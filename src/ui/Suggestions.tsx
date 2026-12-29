@@ -12,7 +12,7 @@ import { useStore } from '../store'
  * Each line is phrased the way you'd actually say it, not as a feature name.
  */
 const EXAMPLES = [
-  'me explique como funciona a energia solar',
+  'pesquise as notícias de tecnologia de hoje',
   'me ajude a organizar o dia',
   'sugira uma receita rápida',
   'me ensine uma frase em inglês',

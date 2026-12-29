@@ -1,4 +1,4 @@
-import type { AskHandlers } from './anthropic'
+import type { AskHandlers, Sources } from './anthropic'
 import type { Blade, Panel } from '../store'
 import { BRIDGE_WS_URL } from '../config'
 
@@ -21,6 +21,7 @@ import { BRIDGE_WS_URL } from '../config'
 type Frame = {
   type?: string
   delta?: string
+  sources?: Sources
   name?: string
   text?: string
   message?: string
@@ -238,7 +239,7 @@ function connect(): Promise<WebSocket> {
 
     const timer = setTimeout(() => {
       ws.close()
-      settle(new Error('Bridge not responding — is `npm run bridge` running?'))
+      settle(new Error('Servidor local sem resposta. Abra Iniciar.cmd.'))
     }, 6000)
 
     ws.onopen = () => {
@@ -275,7 +276,7 @@ function connect(): Promise<WebSocket> {
     ws.onclose = () => {
       // A close before open is just a failed dial; after open it's a lost
       // session, and the two want different handling.
-      settle(new Error('The bridge closed the connection.'))
+      settle(new Error('O servidor encerrou a conexão.'))
       if (socket === ws) {
         socket = null
         onConnection?.('lost')
@@ -398,7 +399,7 @@ export async function ask(
     const arm = () => {
       clearTimeout(timer)
       timer = window.setTimeout(() => {
-        fail(new Error('The bridge went quiet — that turn was lost, sir.'))
+        fail(new Error('O tempo de espera terminou. Repita a pergunta.'))
       }, IDLE_TIMEOUT_MS)
     }
 
@@ -429,6 +430,9 @@ export async function ask(
 
       try {
         switch (msg.type) {
+          case 'sources':
+            if (msg.sources) handlers.onSources?.(msg.sources)
+            break
           case 'text':
             text += msg.delta ?? ''
             handlers.onText(msg.delta ?? '')
@@ -445,7 +449,7 @@ export async function ask(
             break
 
           case 'error':
-            fail(new Error(msg.message ?? 'The bridge reported an error.'))
+            fail(new Error(msg.message ?? 'O servidor informou um erro.'))
             break
         }
       } catch (err) {
@@ -454,10 +458,10 @@ export async function ask(
     }
 
     const onClose = () => {
-      fail(new Error('The bridge disconnected mid-answer — that session is gone.'))
+      fail(new Error('A conexão caiu durante a resposta. A sessão terminou.'))
     }
     const onError = () => {
-      fail(new Error('The connection to the bridge failed.'))
+      fail(new Error('Falha ao conectar ao servidor local.'))
     }
 
     pending = { finish }

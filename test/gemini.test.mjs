@@ -43,3 +43,23 @@ test('interrupt discards late Gemini responses', async () => {
   await pending
   assert.deepEqual(frames.map(f => f.type), ['ready'])
 })
+
+test('Google Search is enabled and HTTPS sources stay out of speech', async () => {
+  let body
+  const { frames, ask } = session(async (_, options) => {
+    body = JSON.parse(options.body)
+    const web = { uri: 'https://example.org/news', title: 'Notícias' }
+    return Response.json({ candidates: [{
+      content: { parts: [{ text: 'Resposta.' }] },
+      groundingMetadata: {
+        groundingChunks: [{ web }, { web }, { web: { uri: 'javascript:void(0)' } }],
+        searchEntryPoint: { renderedContent: '<div>Pesquisa</div>' },
+      },
+    }] })
+  })
+  await ask('busca')
+  assert.deepEqual(body.tools, [{ google_search: {} }])
+  assert.deepEqual(frames[1].sources.links, [{ url: 'https://example.org/news', title: 'Notícias' }])
+  assert.equal(frames[1].sources.suggestions, '<div>Pesquisa</div>')
+  assert.equal(frames[2].delta, 'Resposta.')
+})

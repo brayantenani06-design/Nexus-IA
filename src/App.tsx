@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import type { Sources } from './lib/anthropic'
+import { SearchSources } from './ui/SearchSources'
+import { useEffect, useRef, useState } from 'react'
 import { Scene } from './scene/Scene'
 import { Hud } from './ui/Hud'
 import { Boot } from './ui/Boot'
@@ -69,6 +71,7 @@ const BARE_NAME = new RegExp(`^(?:ei|oi|olá|hey|ok|okay)?\\s*${NAME}[\\s,.!?]*$
 const LEADING_NAME = new RegExp(`^(?:ei|oi|olá|hey|ok|okay)?\\s*${NAME}\\b[\\s,.:!?-]*`, 'i')
 
 export default function App() {
+  const [sources, setSources] = useState<Sources | null>(null)
   const store = useStore
   const phase = useStore((s) => s.phase)
   const history = useRef<Msg[]>([])
@@ -130,6 +133,7 @@ export default function App() {
     const s = store.getState()
     // Last turn's panels and blades go now, before the new answer starts
     // putting its own up. Anything the model marked sticky survives.
+    setSources(null)
     s.clearPanels()
     s.clearBlades()
     s.setCaption('')
@@ -147,6 +151,7 @@ export default function App() {
 
     try {
       const { text } = await ask(said, history.current, {
+        onSources: data => { if (!stale()) setSources(data) },
         onText: (delta) => {
           if (stale()) return
           if (!started) {
@@ -202,7 +207,7 @@ export default function App() {
       sfx.play('error')
       store
         .getState()
-        .setError(err instanceof Error ? err.message : 'Something went wrong.')
+        .setError(err instanceof Error ? err.message : 'Ocorreu um erro.')
     } finally {
       if (!stale()) {
         speaker.current = null
@@ -339,8 +344,8 @@ export default function App() {
         .getState()
         .setError(
           err instanceof Error
-            ? `Power-up failed: ${err.message}`
-            : 'Power-up failed. Click to try again.',
+            ? `Falha ao iniciar: ${err.message}`
+            : 'Falha ao iniciar. Clique para tentar novamente.',
         )
     }
   }
@@ -453,11 +458,11 @@ export default function App() {
     // on screen still shows it. Better to say so than to let him quietly forget.
     watchConnection((state) => {
       if (state === 'lost') {
-        store.getState().setError('Bridge connection lost — reconnecting.')
+        store.getState().setError('Conexão perdida. Reconectando…')
       } else if (state === 'reconnected') {
         store
           .getState()
-          .setError('Bridge reconnected. The previous conversation was not kept.')
+          .setError('Conexão restabelecida. Iniciamos uma nova conversa.')
       }
     })
     const warming = warm().catch((err: Error) => s.setError(err.message))
@@ -622,8 +627,8 @@ export default function App() {
                 .getState()
                 .setError(
                   err?.name === 'NotAllowedError'
-                    ? 'Camera access denied — gesture control is unavailable.'
-                    : `Gesture control failed to start: ${err?.message ?? err}`,
+                    ? 'Sem acesso à câmera para usar gestos.'
+                    : `Falha ao ativar gestos: ${err?.message ?? err}`,
                 )
             })
         }
@@ -700,6 +705,7 @@ export default function App() {
     <>
       <Scene />
       <Hud />
+      {sources && <SearchSources data={sources} close={() => setSources(null)} />}
       <Boot />
       <Diagnostics />
       <Ignition onStart={() => void powerOn()} />

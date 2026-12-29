@@ -389,8 +389,8 @@ export async function startVoice(h: VoiceHandlers): Promise<Voice> {
     diag.lastError = 'mic'
     h.onError(
       err instanceof DOMException && err.name === 'NotAllowedError'
-        ? 'Microphone access denied — voice input is unavailable.'
-        : 'No microphone available.',
+        ? 'Permita o uso do microfone para falar.'
+        : 'Nenhum microfone disponível.',
     )
     return { stop: () => {}, live: () => false }
   }
@@ -599,7 +599,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
   const Ctor =
     (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition
   if (!Ctor) {
-    h.onError('This browser has no speech recognition — use Chrome or Edge, or add an ElevenLabs key.')
+    h.onError('Use Chrome ou Edge para ativar o reconhecimento de voz.')
     return { stop: () => {}, live: () => false }
   }
 
@@ -769,7 +769,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
         stopped = true
         diag.running = false
-        h.onError('Microphone access was refused — voice input is unavailable.')
+        h.onError('Acesso ao microfone negado. Verifique as permissões do navegador.')
       }
     }
     rec.onend = () => {

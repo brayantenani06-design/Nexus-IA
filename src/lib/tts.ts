@@ -451,11 +451,11 @@ export function createSpeaker(): Speaker {
       // Deliberate, and deliberately invariant — the character's pace does not
       // change with stakes, and that steadiness is most of the effect. This
       // lands around 130 wpm, below the median for film dialogue.
-      u.rate = 0.92
+      u.rate = 1
       // Mid-baritone, and *not* pushed lower for gravitas. The voice is
       // clarity-weighted rather than chest-weighted; dropping it further reads
       // as a film-trailer voiceover, which is the wrong character entirely.
-      u.pitch = 0.95
+      u.pitch = 1
 
       // speechSynthesis exposes no amplitude, so drive the reactor from a
       // synthetic envelope. It only has to look like speech, not match it.
@@ -722,11 +722,10 @@ async function fetchCloudAudio(text: string): Promise<string | null> {
     }
   }
 
-  if (env.elevenKey) {
+  if (BACKEND !== 'bridge' && env.elevenKey) {
     try {
       const res = await fetch(
-        `https://api.elevenlabs.io/v1/text-to-speech/${env.elevenVoiceId}/stream` +
-          `?output_format=mp3_22050_32&optimize_streaming_latency=3`,
+        `https://api.elevenlabs.io/v1/text-to-speech/${env.elevenVoiceId}/stream?output_format=mp3_44100_128`,
         {
           method: 'POST',
           headers: {
@@ -735,11 +734,13 @@ async function fetchCloudAudio(text: string): Promise<string | null> {
           },
           body: JSON.stringify({
             text,
-            model_id: 'eleven_flash_v2_5',
+            model_id: 'eleven_turbo_v2_5',
+            language_code: 'pt',
             voice_settings: {
               stability: 0.4,
               similarity_boost: 0.75,
-              speed: 1.05,
+              use_speaker_boost: true,
+              speed: 1.0,
             },
           }),
         },

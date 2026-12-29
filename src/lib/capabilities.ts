@@ -7,7 +7,7 @@ import { BACKEND, BRIDGE_HTTP_URL, env } from '../config'
  * nothing but install Claude Code and log in gets the browser's own speech
  * recognition and voice — no keys, no accounts, it just works. A student who
  * also has an ElevenLabs key (in their Claude Code config or a .env) gets Scribe
- * transcription and the ElevenLabs voice instead, automatically, with no flag to
+ * transcription and the Voz ElevenLabs instead, automatically, with no flag to
  * set. This module is how the rest of the app learns which of those two worlds
  * it is in, so voice.ts and tts.ts never have to guess.
  *
@@ -71,8 +71,8 @@ export async function probeCapabilities(): Promise<Capabilities> {
 export function engineLabel(): string {
   const c = current
   if (c.stt && c.tts) return 'ElevenLabs'
-  if (c.tts) return 'ElevenLabs voice'
+  if (c.tts) return 'Voz ElevenLabs'
   // env.elevenKey is only meaningful in direct mode; harmless to mention.
   if (env.elevenKey && BACKEND !== 'bridge') return 'ElevenLabs (direct)'
-  return 'browser speech'
+  return 'voz do navegador'
 }

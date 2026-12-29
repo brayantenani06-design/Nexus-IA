@@ -27,6 +27,18 @@ start "" "https://aistudio.google.com/apikey"
 powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $dir=Join-Path $env:LOCALAPPDATA 'Nexus-IA'; [void][IO.Directory]::CreateDirectory($dir); $key=Read-Host 'Chave Gemini' -AsSecureString; if ($key.Length -lt 20) {throw 'Chave curta demais'}; $key | ConvertFrom-SecureString | Set-Content -LiteralPath (Join-Path $dir 'gemini.key') -Encoding ASCII"
 if errorlevel 1 goto erro
 :pronto
+if /i "%~1"=="voz" goto voz
+if defined ELEVENLABS_API_KEY goto iniciar
+if exist "%LOCALAPPDATA%\Nexus-IA\elevenlabs.key" goto iniciar
+choice /C SN /M "Configurar voz ElevenLabs agora? Requer chave e pode consumir creditos. N usa a voz do navegador"
+if errorlevel 2 goto iniciar
+:voz
+echo Adicione a voz a sua biblioteca e crie uma chave com acesso a Text to Speech.
+start "" "https://elevenlabs.io/voices/9375G6zswFk7v9bKTVQF"
+start "" "https://elevenlabs.io/app/settings/api-keys"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $dir=Join-Path $env:LOCALAPPDATA 'Nexus-IA'; [void][IO.Directory]::CreateDirectory($dir); $key=Read-Host 'Chave ElevenLabs' -AsSecureString; if ($key.Length -lt 20) {throw 'Chave curta demais'}; $key | ConvertFrom-SecureString | Set-Content -LiteralPath (Join-Path $dir 'elevenlabs.key') -Encoding ASCII"
+if errorlevel 1 echo Falha ao configurar a voz. Verifique a chave da ElevenLabs.
+:iniciar
 set "NEXUS_ALLOW_WRITES=0"
 echo Abra no Edge ou Chrome o endereco Local exibido pelo Vite.
 echo Clique em INICIAR, permita o microfone e diga Nexus.

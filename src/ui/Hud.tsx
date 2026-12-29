@@ -14,7 +14,7 @@ const statusText: Record<Phase, string> = {
   waking: 'ONLINE',
   listening: 'OUVINDO',
   thinking: 'PENSANDO',
-  tooling: 'ACCESSING SYSTEMS',
+  tooling: 'ACESSANDO SISTEMAS',
   speaking: 'RESPONDENDO',
 }
 
@@ -191,7 +191,7 @@ export function Hud() {
         {ui.chrome.brand && (
           <div className="brand">
             <span className="brand-mark">NEXUS</span>
-            <span className="brand-sub">Voice Assistant</span>
+            <span className="brand-sub">Assistente de voz</span>
           </div>
         )}
 
@@ -210,8 +210,8 @@ export function Hud() {
       {/* Left rail: which integrations are live */}
       {ui.chrome.systems && (
         <aside className="rail rail-left">
-          <div className="rail-title">SYSTEMS</div>
-          {connected.length === 0 && <div className="rail-item dim">none linked</div>}
+          <div className="rail-title">SISTEMAS</div>
+          {connected.length === 0 && <div className="rail-item dim">sem conexão</div>}
           {connected.map((c) => (
             <div key={c} className="rail-item">
               <span className="tick" />
@@ -227,7 +227,7 @@ export function Hud() {
 
       {/* Right rail: live telemetry, mostly for flavour */}
       <aside className="rail rail-right">
-        <div className="rail-title">SIGNAL</div>
+        <div className="rail-title">SINAL</div>
         <div className="meter">
           <div className="meter-fill" style={{ transform: `scaleY(${level})` }} />
         </div>
@@ -316,7 +316,7 @@ export function Hud() {
           {voice && (
             <>
               {' · '}
-              <kbd>V</kbd> voice: {voice.replace(/\(.*?\)/g, '').trim()}
+              <kbd>V</kbd> voz: {voice.replace(/\(.*?\)/g, '').trim()}
             </>
           )}
         </span>

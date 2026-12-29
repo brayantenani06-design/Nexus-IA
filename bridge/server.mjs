@@ -500,8 +500,9 @@ const SYSTEM_PROMPT = [
  * machine — no reason to make you paste it into a second .env file. The browser
  * never sees it: it POSTs text to /tts here and gets audio back.
  */
+const voiceKey = gemini ? loadKey(true) : null
 function elevenKey() {
-  if (gemini) return null
+  if (gemini) return voiceKey
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
   try {
     const cfg = JSON.parse(
@@ -513,7 +514,7 @@ function elevenKey() {
   }
 }
 
-const VOICE_ID = process.env.NEXUS_VOICE_ID ?? 'JBFqnCBsd6RMkjVDRZzb'
+const VOICE_ID = process.env.NEXUS_VOICE_ID ?? '9375G6zswFk7v9bKTVQF'
 
 /**
  * Where /file is permitted to read from, and how big a read may get.
@@ -746,7 +747,7 @@ const handleRequest = async (req, res) => {
     // student with nothing configured still has a working assistant.
     const eleven = Boolean(elevenKey())
     res.writeHead(200, { ...cors, 'content-type': 'application/json' })
-    return res.end(JSON.stringify({ ok: true, tts: eleven, stt: eleven }))
+    return res.end(JSON.stringify({ ok: true, tts: eleven, stt: !gemini && eleven }))
   }
 
   // Serve local image files to the page. Screenshots and generated art land on
@@ -905,30 +906,27 @@ const handleRequest = async (req, res) => {
     }
     try {
       const upstream = await fetch(
-        `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}/stream` +
-          // 22kHz mono is half the bytes of 44kHz and indistinguishable through
-          // a laptop speaker; optimize_streaming_latency=3 trades a little
-          // prosody for a much earlier first byte.
-          `?output_format=mp3_22050_32&optimize_streaming_latency=3`,
+        `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}/stream?output_format=mp3_44100_128`,
         {
           method: 'POST',
+          signal: AbortSignal.timeout(15000),
           headers: { 'xi-api-key': key, 'content-type': 'application/json' },
           body: JSON.stringify({
             text,
-            // Flash is the low-latency model — a conversation needs speed more
-            // than it needs the last few percent of quality.
-            model_id: 'eleven_flash_v2_5',
+            model_id: 'eleven_turbo_v2_5',
+            language_code: 'pt',
             voice_settings: {
               stability: 0.4,
               similarity_boost: 0.75,
-              speed: 1.05,
+              use_speaker_boost: true,
+              speed: 1.0,
             },
           }),
         },
       )
       if (!upstream.ok) {
         res.writeHead(upstream.status, cors)
-        return res.end(await upstream.text())
+        return res.end('Serviço de voz indisponível')
       }
 
       // Pipe it through rather than buffering. Waiting for the whole file here
@@ -953,7 +951,7 @@ const handleRequest = async (req, res) => {
   // use, and a server-side transcriber cannot. Detecting that the user is
   // speaking at all is done locally with voice-activity detection, which never
   // touches this endpoint; this is only for the words.
-  if (req.method === 'POST' && req.url === '/stt') {
+  if (req.method === 'POST' && !gemini && req.url === '/stt') {
     const key = elevenKey()
     if (!key) {
       res.writeHead(503, cors)
@@ -1012,7 +1010,7 @@ const handleRequest = async (req, res) => {
       })
       if (!upstream.ok) {
         res.writeHead(upstream.status, cors)
-        return res.end(await upstream.text())
+        return res.end('Serviço de voz indisponível')
       }
       const data = await upstream.json()
       res.writeHead(200, { ...cors, 'content-type': 'application/json' })
@@ -1088,7 +1086,7 @@ if (!LOOPBACK) {
   )
 }
 console.log(
-  `[nexus] speech ${elevenKey() ? 'via ElevenLabs (key from MCP config)' : 'using browser fallback voice'}`,
+  `[nexus] speech ${elevenKey() ? 'via ElevenLabs PT-BR' : 'using browser fallback voice'}`,
 )
 console.log(`[nexus] model ${gemini ? 'Gemini' : MODEL} · effort ${EFFORT}`)
 console.log(

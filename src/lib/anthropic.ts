@@ -14,7 +14,9 @@ const client = new Anthropic({
 
 export type Msg = Anthropic.Beta.BetaMessageParam
 
+export type Sources = { links: { url: string; title: string }[]; suggestions: string }
 export type AskHandlers = {
+  onSources?: (sources: Sources) => void
   /** Fires for each chunk of the spoken answer. */
   onText: (delta: string) => void
   /** Fires when Claude starts running a remote tool. */
