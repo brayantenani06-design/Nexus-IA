@@ -16,6 +16,7 @@
  */
 
 import { WebSocketServer } from 'ws'
+import { loadKey, connectGemini } from './gemini.mjs'
 import { query } from '@anthropic-ai/claude-agent-sdk'
 import { displayServer } from './panels.mjs'
 import { uiServer } from './ui.mjs'
@@ -35,6 +36,8 @@ import {
   fileRoots,
 } from './policy.mjs'
 
+const gemini = process.env.NEXUS_PROVIDER !== 'claude'
+const geminiKey = gemini ? loadKey() : ''
 const PORT = Number(process.env.NEXUS_BRIDGE_PORT ?? 8787)
 
 /**
@@ -249,7 +252,7 @@ function allowedServers(all, list) {
   return Object.fromEntries(Object.entries(all).filter(([name]) => wanted.has(name)))
 }
 
-const MCP_SERVERS = allowedServers(configuredServers(), process.env.NEXUS_MCP_SERVERS)
+const MCP_SERVERS = gemini ? {} : allowedServers(configuredServers(), process.env.NEXUS_MCP_SERVERS)
 
 /**
  * Account connectors — the mail, drive, calendar and other integrations
@@ -498,6 +501,7 @@ const SYSTEM_PROMPT = [
  * never sees it: it POSTs text to /tts here and gets audio back.
  */
 function elevenKey() {
+  if (gemini) return null
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY
   try {
     const cfg = JSON.parse(
@@ -1086,7 +1090,7 @@ if (!LOOPBACK) {
 console.log(
   `[nexus] speech ${elevenKey() ? 'via ElevenLabs (key from MCP config)' : 'using browser fallback voice'}`,
 )
-console.log(`[nexus] model ${MODEL} · effort ${EFFORT}`)
+console.log(`[nexus] model ${gemini ? 'Gemini' : MODEL} · effort ${EFFORT}`)
 console.log(
   `[nexus] MCP servers from config: ${Object.keys(MCP_SERVERS).join(', ') || 'none'}` +
     (ACCOUNT_CONNECTORS ? ' · account connectors ON' : ' · account connectors off'),
@@ -1100,7 +1104,7 @@ console.log(
 // at the tool boundary from one that is broken, and this is the one place the
 // difference can be stated before anybody asks a question that depends on it.
 if (DISABLED.size) console.log(`[nexus] disabled: ${[...DISABLED].join(', ')}`)
-if (!DISABLED.has('browser')) void chromeAvailable().then((ok) => {
+if (!gemini && !DISABLED.has('browser')) void chromeAvailable().then((ok) => {
   console.log(
     ok
       ? `[nexus] browser control ready${ALLOW_WRITES ? '' : ' (reading only — clicking and typing need NEXUS_ALLOW_WRITES=1)'}`
@@ -1128,6 +1132,7 @@ const RESULT_FAILURES = {
 
 wss.on('connection', (socket) => {
   console.log('[nexus] client connected')
+  if (gemini) return connectGemini(socket, geminiKey)
 
   // Answer the HUD straight away rather than making it wait for the agent's
   // first turn. Refined later by the real init message.

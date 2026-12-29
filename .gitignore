@@ -27,3 +27,8 @@ dist-ssr
 public/mediapipe/
 
 .instalado
+
+.env
+.env.*
+!.env.example
+*.key

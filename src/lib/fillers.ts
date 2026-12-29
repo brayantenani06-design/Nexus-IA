@@ -40,13 +40,7 @@ const ACKNOWLEDGE = [
 ]
 
 /** Answering to his name, before the user has said what they want. */
-const ATTENTION = [
-  'Yes, sir?',
-  'Sir?',
-  'At your service, sir.',
-  'Standing by.',
-  'Awake, sir.',
-]
+const ATTENTION = ['Estou ouvindo.', 'Pois não?', 'Como posso ajudar?']
 
 /**
  * Avoids repeating the same phrase twice running, which is what makes canned

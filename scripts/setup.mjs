@@ -10,6 +10,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { loadKey } from "../bridge/gemini.mjs"
+if (process.env.NEXUS_PROVIDER !== "claude") {
+  console.log(loadKey() ? "Chave Gemini encontrada. Execute npm start." : "Execute Iniciar.cmd no Windows ou defina GEMINI_API_KEY no ambiente do servidor.")
+  process.exit(0)
+}
 
 const tick = '  ok  ';
 const warn = ' note ';

@@ -74,7 +74,7 @@ const WAKE_DEBOUNCE = 1500
  * Accept the accented spelling as well.
  */
 const WAKE =
-  /\b(?:hey|hi|ok|okay|yo)?\s*(?:nexus|néxus)\b(?!'s)/i
+  /\b(?:ei|oi|olá|hey|ok|okay)?\s*(?:nexus|néxus)\b(?!'s)/i
 
 /** Everything after the wake phrase, which is usually the actual command. */
 function afterWake(text: string): string {
@@ -263,7 +263,7 @@ const norm = (s: string) =>
  * would be the single most infuriating failure this file could have.
  */
 const OVERRIDE =
-  /\b(stop|wait|nexus|cancel|enough|quiet|hold on|shut up|never ?mind|forget it|no)\b/i
+  /\b(pare|parar|espere|cancelar|silêncio|stop|wait|nexus|cancel|enough|quiet|hold on|shut up|never ?mind|forget it)\b/i
 
 /**
  * Words too common to be evidence of anything.
@@ -756,7 +756,7 @@ function startBrowserVoice(h: VoiceHandlers): Voice {
     rec = new Ctor()
     rec.continuous = true
     rec.interimResults = true
-    rec.lang = 'en-GB'
+    rec.lang = 'pt-BR'
     rec.onstart = () => {
       running = true
       diag.running = true

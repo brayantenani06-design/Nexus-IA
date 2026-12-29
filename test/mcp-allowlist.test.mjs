@@ -21,7 +21,7 @@ function bannerWith(overrides) {
       },
     }),
   )
-  const env = { ...process.env, HOME: home, USERPROFILE: home, NEXUS_BRIDGE_PORT: '0' }
+  const env = { ...process.env, NEXUS_PROVIDER: 'claude', HOME: home, USERPROFILE: home, NEXUS_BRIDGE_PORT: '0' }
   delete env.NEXUS_MCP_SERVERS
   delete env.NEXUS_ACCOUNT_CONNECTORS
   Object.assign(env, overrides)

@@ -9,13 +9,13 @@ import { GestureGuide } from './GestureGuide'
 
 const statusText: Record<Phase, string> = {
   offline: 'OFFLINE',
-  boot: 'INITIALISING',
-  dormant: 'STANDBY — SAY “HEY NEXUS”',
+  boot: 'INICIANDO',
+  dormant: 'AGUARDANDO — DIGA “NEXUS”',
   waking: 'ONLINE',
-  listening: 'LISTENING',
-  thinking: 'PROCESSING',
+  listening: 'OUVINDO',
+  thinking: 'PENSANDO',
   tooling: 'ACCESSING SYSTEMS',
-  speaking: 'RESPONDING',
+  speaking: 'RESPONDENDO',
 }
 
 function Corner({ at }: { at: 'tl' | 'tr' | 'bl' | 'br' }) {
@@ -201,7 +201,7 @@ export function Hud() {
             {/* bootNote is the voice-model download readout. It is only ever
                 the right thing to show during boot — as a general fallback a
                 note that never got cleared (a stuck 'voice 97%') sits over
-                LISTENING and PROCESSING for the rest of the session. */}
+                OUVINDO and PENSANDO for the rest of the session. */}
             {phase === 'boot' && bootNote ? bootNote : statusText[phase]}
           </span>
         </div>
@@ -273,7 +273,7 @@ export function Hud() {
                 exit={{ opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               >
-                <span className="log-who">{t.role === 'user' ? 'YOU' : 'NEXUS'}</span>
+                <span className="log-who">{t.role === 'user' ? 'VOCÊ' : 'NEXUS'}</span>
                 {/* Only his half decodes. What the user said was never
                     transmitted from anywhere — dressing it up as machine
                     output would be a lie about where the words came from. */}
@@ -312,7 +312,7 @@ export function Hud() {
 
       <footer className="hud-bottom">
         <span className="hint">
-          say <b>“hey nexus”</b> · <kbd>Space</kbd> to talk · <kbd>G</kbd> hands
+          diga <b>“Nexus”</b> · <kbd>Espaço</kbd> para falar · <kbd>G</kbd> gestos
           {voice && (
             <>
               {' · '}
